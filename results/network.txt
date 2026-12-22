@@ -1,0 +1,17 @@
+1. Спільний блок із винагородою 50
+8101   height=1   work=256   pool=0   tip=003b8c293870
+8102   height=1   work=256   pool=0   tip=003b8c293870
+8103   height=1   work=256   pool=0   tip=003b8c293870
+2. Вузол 8103 ізольовано. Платіж 7 є лише в його блоці №2
+8101   height=3   work=768   pool=0   tip=0055239a33ad
+8102   height=3   work=768   pool=0   tip=0055239a33ad
+8103   height=2   work=512   pool=0   tip=00f5d797aa08
+3. Після синхронізації платіж повернувся в мемпул
+8101   height=3   work=768   pool=1   tip=0055239a33ad
+8102   height=3   work=768   pool=1   tip=0055239a33ad
+8103   height=3   work=768   pool=1   tip=0055239a33ad
+4. Платіж підтверджено в блоці №4
+8101   height=4   work=1024   pool=0   tip=009789e66965
+8102   height=4   work=1024   pool=0   tip=009789e66965
+8103   height=4   work=1024   pool=0   tip=009789e66965
+Баланс отримувача = 7 на трьох вузлах. Перевірки пройдено.

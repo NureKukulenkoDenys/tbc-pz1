@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="uk">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Блокчейн · Практична робота №1</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#162543;--dim:#556681;--line:#dce3ed;--blue:#2756cf;--green:#007657;--amber:#995000}
+body{margin:0;background:#f2f5fa;color:var(--ink);font:15px/1.45 "Segoe UI",Arial,sans-serif}
+main,header>div{width:94%;max-width:1200px;margin:auto}
+header{background:#122445;color:white}
+header>div,.row,nav,.between,.brand{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.between,header>div{justify-content:space-between}
+header>div{padding:15px 0}
+.brand{font-size:20px;font-weight:700;letter-spacing:-.5px}
+svg{width:32px;height:32px}
+header small{color:#bfceed;font-size:13px}
+h1,h2,h3,p{margin:0}h1{font-size:25px;letter-spacing:-.6px}h2{font-size:18px}h3{font-size:15px}
+main{padding:22px 0 60px}
+.grid,.tri,.duo{display:grid;gap:15px;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr)}
+.tri{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.duo{grid-template-columns:repeat(2,minmax(0,1fr))}
+section,.node,.guide{background:white;border:1px solid var(--line);border-radius:15px;padding:19px;box-shadow:0 3px 8px #16254304;min-width:0}
+section+section{margin-top:15px}
+.node{text-decoration:none;color:inherit;display:block;padding:13px 17px}
+.node:hover{border-color:var(--blue)}.node.here{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.node strong{font-size:16px}.node .num{margin:7px 0 4px;font-size:14px}
+.num,.metrics,.value{font-variant-numeric:tabular-nums}
+small,.dim,label{color:var(--dim);font-size:13px}
+code,pre{font:13px/1.55 Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+pre,.soft{background:#f4f7fb;padding:12px;border-radius:10px}
+.pill{display:inline-block;font-weight:600;font-size:12px;padding:4px 9px;border-radius:7px;background:#e8efff;color:#214ebc}
+.ok{color:var(--green);background:#e3f7ef}.wait{color:var(--amber);background:#fff1d5}.bad{color:#a02c33;background:#ffeaee}
+.guide{margin:15px 0;background:#e7efff;border-color:#cbdafa;display:flex;align-items:center;gap:14px;padding:14px 18px;color:#183b81}
+.guide b{font-size:16px}.guide p{font-size:14px;margin-top:2px}
+.step{font-weight:bold;background:#fff;color:var(--blue);padding:9px 11px;border-radius:10px;white-space:nowrap}
+nav{margin:8px 0 16px;gap:3px;border-bottom:1px solid #cdd6e4}
+button,input,select{font:inherit;min-width:0;max-width:100%;padding:10px 13px;border-radius:9px;border:1px solid #c9d3e2;color:var(--ink);background:white}
+button,summary{cursor:pointer;font-weight:600}button{font-size:14px}
+button:hover{background:#edf3ff;border-color:#839fda}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #86b6ff}
+button.primary{background:var(--blue);border-color:var(--blue);color:white}
+button.primary:hover{background:#1642ad}
+button.mine{background:#08775d;color:white;border-color:#08775d}
+nav button{color:var(--dim);border:0;border-bottom:3px solid transparent;padding:11px 15px;background:none;border-radius:0}
+nav button.active{border-color:var(--blue);color:var(--blue)}
+input,select{width:100%;margin-top:5px;display:block;font-size:15px}
+label{display:block;margin:13px 0 0;font-weight:600}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);margin:15px 0;gap:8px}
+.metric{padding:12px;background:#f1f5fb;border-radius:10px;min-width:0;overflow-wrap:anywhere}
+.metric strong{font-size:26px;display:block;letter-spacing:-.6px}
+.metric:nth-child(2){background:#fff5df;color:var(--amber)}
+.metric:nth-child(3){background:#e5f7f0;color:var(--green)}
+.line{padding:12px 0;border-bottom:1px solid var(--line)}.line:last-child{border:0;padding-bottom:0}
+.mt{margin-top:13px}.tiny{font-size:12px;padding:5px 9px}.full{width:100%;margin-top:12px}
+summary{color:#294477;font-size:14px;padding:5px 0}
+details p{margin-top:7px}.empty{color:var(--dim);font-size:14px;padding:16px 0 6px}
+#status{font-weight:600;border-radius:10px;padding:12px 15px;margin-bottom:14px;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+#log{max-height:420px;overflow:auto}
+.value{font-weight:bold;font-size:17px}.positive{color:var(--green)}.negative{color:#ac4131}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:right}
+td,th{padding:11px 7px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}
+th{color:var(--dim);font-size:12px}.scroll{overflow:auto}
+.grow{flex:1;min-width:140px}
+.glow{animation:glow 2s ease-out}@keyframes glow{from{background:#ffe498}to{background:transparent}}
+@media(max-width:840px){.grid{grid-template-columns:1fr}.tri{gap:6px}.node{padding:10px}.node .row{gap:4px}.node strong{font-size:14px}.node code{font-size:11px}.guide{align-items:flex-start}nav button{padding:10px 7px}}
+@media(max-width:580px){.tri,.duo{grid-template-columns:1fr}.node .num{margin:3px 0}.node .between{gap:4px}.node{padding:8px 12px}.node .num{display:inline-flex;margin-right:12px}.node .dim{display:inline}.metric{padding:8px}.metric strong{font-size:21px}.metric small{font-size:11px}.metrics{gap:4px}section{padding:14px}nav{gap:0}nav button{font-size:13px}.guide{padding:12px;gap:8px}.step{font-size:12px;padding:6px}.brand{font-size:18px}h1{font-size:21px}header>div{padding:10px 0}main{padding-top:14px}}
+.brand,.row,.guide{gap:0}.brand>*+*,.row>*+*{margin-left:10px}.brand svg{margin-right:10px}.step{margin-right:14px}
+@media(max-width:580px){.row>*+*{margin-left:6px}.step{margin-right:8px}}
+</style>
+<header><div><div class="brand"><svg viewBox="0 0 32 32" fill="none" stroke="#80e4c7" stroke-width="2" stroke-linejoin="round"><path d="M16 2 29 9 16 16 3 9Z M3 9v14l13 7 13-7V9M16 16v14M3 16l13 7 13-7"/></svg>Блокчейн <small>Практична робота №1</small></div><small id="clock" role="status">З’єднання з вузлами…</small></div></header>
+<main>
+<div class="between"><h1>Стан мережі</h1><div class="row"><span id="agreement" class="pill">Завантаження</span><button id="reload" class="tiny">Оновити</button></div></div>
+<div id="nodes" class="tri"></div>
+<div class="guide" id="guide"></div>
+<nav id="tabs"><button data-tab="home" class="active">Операції</button><button data-tab="ledger">Баланси</button><button data-tab="history">Блоки</button><button data-tab="network">Керування мережею</button><button data-tab="help">Як перевірити</button></nav>
+<div id="status" role="status" hidden></div>
+<div class="grid" id="home">
+<div>
+<section>
+<div class="between"><h2>Мій гаманець</h2><button id="create">+ Створити гаманець</button></div>
+<div id="walletBox">
+<label>Активний гаманець<select id="own"></select></label>
+<div class="between mt"><code id="address"></code><button class="tiny" id="copy">Копіювати адресу</button></div>
+<div class="metrics" id="metrics"></div>
+<div id="math" class="dim"></div><div id="delta"></div>
+</div>
+<p class="empty" id="noWallet">Створіть гаманець на цьому вузлі, щоб отримувати винагороду та надсилати монети.</p>
+</section>
+<section>
+<h2>Переказ монет</h2>
+<form id="form">
+<label>Отримувач<select id="recipient"></select></label>
+<label id="manual" hidden>Повна адреса<input id="dest" autocomplete="off" placeholder="64 символи адреси"></label>
+<div class="duo"><label>Сума<input type="number" id="amount" required min="1" step="1" value="7"></label><label>Комісія<input type="number" id="fee" required min="0" step="1" value="1"></label></div>
+<div id="estimate" class="soft mt"></div>
+<button class="primary full" id="send">Надіслати в чергу</button>
+</form>
+</section>
+</div>
+<div>
+<section>
+<div class="between"><h2>Черга платежів</h2><span class="pill wait" id="count"></span></div>
+<div id="queue"></div>
+<div class="soft mt" id="reward"></div>
+<button class="mine full" id="mine">Майнити блок</button>
+</section>
+<section><div class="between"><h2>Що змінилося</h2><button class="tiny" id="clear">Очистити журнал</button></div>
+<div class="dim mt">Події поточної вкладки • найновіші зверху</div><div id="log" aria-live="polite"></div></section>
+</div>
+</div>
+<section id="ledger" hidden><h2>Баланси на поточному вузлі</h2>
+<p class="dim mt">Зміни рахуються від попереднього оновлення, під час якого змінився баланс. Платежі в черзі ще не зараховано отримувачу.</p>
+<div class="scroll" id="balances"></div></section>
+<section id="history" hidden><div class="between"><h2>Ланцюг блоків</h2><button data-action="validate">Перевірити ланцюг</button></div><div id="chain"></div></section>
+<div id="network" hidden><section><div class="between"><h2>Зв’язки поточного вузла</h2><button class="primary" data-action="sync">Синхронізувати</button></div>
+<p class="dim mt">Картки вгорі опитуються напряму. Вузол може бути онлайн, навіть коли він не обмінюється блоками із сусідами.</p>
+<div id="peers"></div>
+<p class="soft mt">Від’єднання діє лише в одному напрямку. Для ізоляції вузла 8103 розірвіть зв’язки з 8101 і 8102 на ньому, а потім видаліть 8103 з обох інших вузлів. Після демонстрації відновіть зв’язки та синхронізуйте вузли.</p></section>
+<section><h2>Порівняння гілок</h2><div id="tips"></div></section></div>
+<section id="help" hidden>
+<h2>Перевірка від початку до кінця</h2>
+<p class="mt">Приклад для нової мережі. Натисніть картку іншого вузла, щоб відкрити його в новій вкладці.</p>
+<ol>
+<li class="line">На 8101 створіть гаманець і добудьте блок. Винагорода становить <b>50 монет</b>.</li>
+<li class="line">На 8102 створіть гаманець. Поверніться на 8101 і виберіть отримувача зі списку.</li>
+<li class="line">Надішліть <b>7 монет</b> з комісією <b>1</b>. У черзі з’явиться платіж. Підтверджено 50, зарезервовано 8, доступно 42. Перевірте чергу на 8103.</li>
+<li class="line">Добудьте блок на 8101 тим самим гаманцем. Баланс майнера дорівнює 50 − 7 − 1 + 51 = <b>93</b>. Отримувач має <b>7</b>. Черга порожня.</li>
+<li class="line">У «Блоках» розгорніть блок №2, перегляньте платіж і перевірте ланцюг. Порівняйте хеші трьох вузлів у «Керуванні мережею».</li>
+</ol>
+<h2>Додаткові перевірки в терміналі</h2>
+<p class="mt">Відкрийте ще один термінал у папці PZ1. Ці команди не змінюють вашу мережу.</p>
+<p class="line"><code>python attacks.py</code> — п’ять відхилених сценаріїв.</p>
+<p class="line"><code>python -m unittest -v</code> — 20 автоматичних тестів.</p>
+<p class="line"><code>python experiment.py</code> — 120 вимірювань і графік у results/plot.png.</p>
+<p class="soft mt"><b>Розгалуження.</b> Команда <code>python start.py --demo</code> потребує вільних портів 8101–8103. Завершіть усі перекази до зупинки сервера. Після зупинки залишаються блоки, але ключі гаманців та черга зникають.</p>
+</section>
+</main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id), ports=[8101,8102,8103], port=Number(location.port)
+const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+const short=a=>a.slice(0,7)+'…'+a.slice(-5)
+const time=()=>new Date().toLocaleTimeString('uk-UA')
+const fmt=n=>n.toLocaleString('uk-UA')
+const signed=n=>(n>0?'+':'')+fmt(n)
+const badge=(v,c='')=>'<span class="pill '+c+'">'+esc(v)+'</span>'
+let state=null,blocks=[],states=[],names=new Map(),changes={},events=[],busy=false,reading=null,online=false,chosen='',oldNetwork=''
+const label=a=>names.get(a)||short(a)
+const key=t=>t.signature
+const bal=(s,a)=>s.balances[a]||0
+const reserved=(s,a)=>s.pool.reduce((n,t)=>n+(t.sender===a?t.amount+t.fee:0),0)
+const available=(s,a)=>bal(s,a)-reserved(s,a)
+function put(id,html){
+ const el=$(id)
+ if(el._last===html)return
+ const opened=Array.from(el.querySelectorAll('details[open]')).map(x=>x.dataset.key)
+ el.innerHTML=html;el._last=html
+ el.querySelectorAll('details').forEach(x=>{if(opened.includes(x.dataset.key))x.open=true})
+}
+function notice(message,style='ok'){
+ $('status').hidden=false;$('status').className=style;$('status').textContent=message
+}
+function log(title,detail,style=''){
+ events.unshift('<div class="line"><div class="between"><b>'+esc(title)+'</b><small>'+time()+'</small></div><div class="'+style+'">'+esc(detail)+'</div></div>')
+ events=events.slice(0,60);put('log',events.join(''))
+}
+async function request(path,data,host=port){
+ const ctrl=new AbortController(), timeout=setTimeout(()=>ctrl.abort(),data?120000:5000)
+ try{
+  const opts={signal:ctrl.signal,cache:'no-store'}
+  if(data){opts.method='POST';opts.body=JSON.stringify(data)}
+  const r=await fetch((host===port?'':'http://127.0.0.1:'+host)+'/'+path,opts)
+  const x=await r.json()
+  if(!r.ok)throw Error(x.error||'Вузол відхилив запит')
+  return x
+ }finally{clearTimeout(timeout)}
+}
+function options(id,items,preferred){
+ const el=$(id), val=preferred||el.value
+ const token=JSON.stringify(items)
+ if(el._token!==token){
+  el.options.length=0;items.forEach(([k,v])=>el.add(new Option(v,k)))
+  el._token=token
+ }
+ if(items.some(([k])=>k===val))el.value=val
+}
+function compare(prev,s){
+ if(!prev){log('Початковий стан','Блок №'+s.height+' · У черзі: '+s.pool.length);return}
+ if(prev.tip!==s.tip){
+  const same=blocks[prev.height]&&blocks[prev.height].hash===prev.tip
+  log(same?'Новий блок №'+s.height:'Змінилася гілка ланцюга','Сумарна робота: '+prev.work+' → '+s.work+' · Хеш: '+short(s.tip))
+ }
+ const all=new Set([...Object.keys(prev.balances),...Object.keys(s.balances)])
+ const diff={}
+ all.forEach(a=>{
+  const v=bal(s,a)-bal(prev,a)
+  if(v){diff[a]=v;log(label(a)+' · '+signed(v)+' монет',bal(prev,a)+' → '+bal(s,a),v>0?'positive':'negative')}
+ })
+ if(Object.keys(diff).length)changes=diff
+ const confirmed=new Set(blocks.flatMap(b=>b.transactions.slice(1).map(key)))
+ for(const t of prev.pool.filter(t=>!s.pool.some(q=>key(q)===key(t)))){
+  log(confirmed.has(key(t))?'Платіж підтверджено':'Платіж вибув із черги',label(t.sender)+' → '+label(t.recipient)+' · '+t.amount+' мон. · №'+t.nonce)
+ }
+ for(const t of s.pool.filter(t=>!prev.pool.some(q=>key(q)===key(t)))){
+  log('Платіж у черзі',label(t.sender)+' → '+label(t.recipient)+' · '+t.amount+' + '+t.fee+' комісії')
+ }
+ if(prev.pool.length!==s.pool.length)log('Черга: '+prev.pool.length+' → '+s.pool.length,'Платежів на вузлі '+port)
+}
+function drawNetwork(){
+ const live=states.filter(Boolean),same=live.length===3&&live.every(s=>s.tip===live[0].tip)
+ const equal=same&&live.every(s=>JSON.stringify(s.pool.map(key).sort())===JSON.stringify(live[0].pool.map(key).sort()))
+ const text=live.length!==3?'Онлайн '+live.length+' з 3':!same?'Різні гілки':!equal?'Блоки збігаються · черги різні':'Блоки й черги збігаються'
+ $('agreement').className='pill '+(equal?'ok':'wait');$('agreement').textContent=text
+ if(oldNetwork&&text!==oldNetwork)log('Стан мережі',text)
+ oldNetwork=text
+ put('nodes',ports.map((p,i)=>{
+  const s=states[i], here=p===port
+  const content='<div class="between"><strong>Вузол '+p+(here?' · поточний':'')+'</strong>'+badge(s?'● Онлайн':'Недоступний',s?'ok':'bad')+'</div>'+
+  (s?'<div class="row num"><b>Блок №'+s.height+'</b><span>У черзі: '+s.pool.length+'</span><span>Робота: '+s.work+'</span></div><div class="dim">Хеш <code>'+short(s.tip)+'</code></div>':'<p class="dim mt">Перевірте запуск процесу.</p>')
+  return here?'<div class="node here">'+content+'</div>':'<a class="node" target="_blank" rel="noopener" href="http://127.0.0.1:'+p+'/">'+content+'</a>'
+ }).join(''))
+ put('tips',live.map(s=>'<div class="line"><b>'+s.port+' · Блок №'+s.height+' · Робота '+s.work+'</b><br><code>'+s.tip+'</code></div>').join(''))
+}
+function nextPayments(){
+ const queue=state.pool.slice(),chosen=[]
+ while(queue.length&&chosen.length<3){
+  const first=new Map()
+  queue.forEach(t=>{if(!first.has(t.sender))first.set(t.sender,t)})
+  const best=[...first.values()].reduce((a,b)=>a.fee>=b.fee?a:b)
+  chosen.push(best);queue.splice(queue.indexOf(best),1)
+ }
+ return chosen
+}
+function details(id,obj){
+ return '<details data-key="'+id+'"><summary>Технічні дані</summary><pre>'+esc(JSON.stringify(obj,null,2))+'</pre></details>'
+}
+function payment(t,flag){
+ return '<div class="line"><div class="between"><b>'+esc(label(t.sender))+' → '+esc(label(t.recipient))+'</b><span class="value">'+fmt(t.amount)+' мон.</span></div><div class="row">'+flag+'<small>Комісія '+t.fee+' · nonce '+t.nonce+'</small></div>'+details(key(t),t)+'</div>'
+}
+function estimate(){
+ const a=$('own').value,manual=$('recipient').value==='manual'
+ $('manual').hidden=!manual
+ const dest=manual?$('dest').value.trim():$('recipient').value
+ const n=Number($('amount').value),fee=Number($('fee').value),cost=n+fee
+ const free=state?available(state,a):0
+ const valid=Number.isSafeInteger(cost)&&Number.isInteger(n)&&n>0&&fee>=0&&$('fee').value!==''
+ const reason=!online?'Немає зв’язку з вузлом':!a?'Спочатку створіть гаманець':!valid?'Введіть цілу суму від 1 і комісію від 0':cost>free?'Бракує '+fmt(cost-free)+' монет':!dest?'Виберіть отримувача':!(/^[0-9a-f]{64}$/.test(dest))?'Перевірте адресу отримувача':dest===a?'Виберіть інший гаманець':''
+ const fingerprint=[a,dest,n,fee].join('/')
+ const repeat=state&&state.pool.some(t=>t.sender===a&&t.recipient===dest&&t.amount===n&&t.fee===fee)
+ put('estimate',(repeat?'<b>Якщо повторити переказ</b>':'')+(valid&&a?'<div class="between"><span>Буде зарезервовано</span><b>'+fmt(n)+' + '+fmt(fee)+' = '+fmt(cost)+'</b></div>':'')+(reason?'<div class="negative">'+esc(reason)+'</div>':'<div class="between"><span>Залишиться доступно</span><b>'+fmt(free-cost)+'</b></div>'))
+ $('send').disabled=busy||!!reason
+ $('send').textContent=repeat?'Повторити такий самий переказ':'Надіслати в чергу'
+ return {dest,n,fee,fingerprint,repeat}
+}
+function controls(){
+ const a=$('own').value
+ $('walletBox').hidden=!a;$('noWallet').hidden=!!a
+ $('address').textContent=a?short(a):'';$('address').title=a
+ if(a&&state){
+  const b=bal(state,a),r=reserved(state,a)
+  const last=blocks[blocks.length-1]
+  const pay=last.transactions.slice(1)
+  const incoming=pay.filter(t=>t.recipient===a).reduce((n,t)=>n+t.amount,0)
+  const out=pay.filter(t=>t.sender===a).reduce((n,t)=>n+t.amount+t.fee,0)
+  const reward=last.transactions[0]&&last.transactions[0].recipient===a?last.transactions[0].amount:0
+  const net=incoming+reward-out
+  put('delta',incoming||out||reward?'<details data-key="balance'+a+'"><summary>Блок №'+state.height+' · '+fmt(b-net)+' → '+fmt(b)+' ('+signed(net)+')</summary><div class="soft">Надійшло: +'+incoming+' · Витрати з комісією: −'+out+' · Винагорода: +'+reward+'</div></details>':'')
+  put('metrics',['Підтверджено','У резерві','Доступно'].map((k,i)=>'<div class="metric"><small>'+k+'</small><strong>'+fmt([b,r,b-r][i])+'</strong></div>').join(''))
+  $('math').textContent=b+' − '+r+' = '+(b-r)+' монет можна витратити зараз.'
+ }
+ const recipients=[['','Оберіть гаманець'],...[...names].filter(([k])=>k!==a).map(([k,v])=>[k,v+' · '+short(k)]),['manual','Ввести адресу вручну']]
+ options('recipient',recipients)
+ document.querySelectorAll('#create,#mine,[data-action]').forEach(el=>el.disabled=busy||!online||(el.id==='mine'&&!a))
+ estimate()
+ if(!state)return
+ const s=state
+ let step=s.pool.length?4:blocks.some(b=>b.transactions.length>1)?5:!a?1:!bal(s,a)&&!s.height?2:3
+ const hints=[
+ ['Створіть перший гаманець','Він буде отримувати винагороду за майнінг на цьому вузлі.'],
+ ['Добудьте перший блок','Натисніть «Майнити блок». Гаманець отримає 50 монет.'],
+ ['Підготуйте переказ',names.size<2?'Відкрийте інший вузол угорі, створіть там гаманець і поверніться сюди.':!bal(s,a)?'Для надсилання потрібен баланс. Добудьте блок або отримайте переказ.':'Виберіть отримувача, введіть суму і комісію та надішліть платіж у чергу.'],
+ ['Платежі чекають підтвердження','У черзі: '+s.pool.length+(a?'. Перевірте резерв і добудьте блок. Винагороду отримає активний гаманець.':'. Стежте за чергою тут, а блок добудьте на вузлі з гаманцем.')],
+ ['Перевірте результат','Зіставте баланси у вкладці «Баланси». У «Блоках» перегляньте платежі та перевірте ланцюг.']]
+ put('guide','<div class="step">'+step+' / 5</div><div><b>'+hints[step-1][0]+'</b><p>'+hints[step-1][1]+'</p></div>')
+}
+function render(){
+ const s=state
+ options('own',s.wallets.map(a=>[a,label(a)+' · '+short(a)]),chosen)
+ chosen=''
+ controls()
+ const next=nextPayments(),fees=next.reduce((v,t)=>v+t.fee,0)
+ $('count').textContent='У черзі: '+s.pool.length
+ put('queue',s.pool.map(t=>payment(t,next.includes(t)?badge('У наступний блок','wait'):badge('Пізніше'))).join('')||'<p class="empty">Черга порожня. Можна добути блок без переказів.</p>')
+ put('reward','<div class="between"><b>Наступний блок №'+(s.height+1)+'</b><span>'+next.length+' з 3 платежів</span></div><div class="between mt"><span>Винагорода майнера</span><b class="positive">+'+(50+fees)+' мон.</b></div><small>Базова винагорода: 50 · Комісії: '+fees+'</small>')
+ const all=[...new Set([...names.keys(),...Object.keys(s.balances),...s.pool.flatMap(t=>[t.sender,t.recipient])])]
+ put('balances','<table><thead><tr><th>Гаманець</th><th>Підтверджено</th><th>У резерві</th><th>Доступно</th><th>Зміна балансу</th></tr></thead><tbody>'+all.map(a=>'<tr><td><b>'+esc(label(a))+'</b><br><code title="'+a+'">'+short(a)+'</code> <button class="tiny" data-copy="'+a+'">Копіювати</button></td><td>'+bal(s,a)+'</td><td>'+reserved(s,a)+'</td><td><b>'+available(s,a)+'</b></td><td class="'+(changes[a]>0?'positive':'negative')+'">'+(changes[a]?signed(changes[a]):'—')+'</td></tr>').join('')+'</tbody></table>'+(all.length?'':'<p class="empty">Гаманців ще немає.</p>'))
+ put('chain',blocks.slice().reverse().map(b=>{
+  const h=b.header,r=b.transactions[0]
+  return '<details class="line" data-key="'+b.hash+'"><summary>Блок №'+h.index+'　'+(r?'Платежів: '+(b.transactions.length-1)+' · Винагорода '+r.amount:'Генезис')+'　<code>'+short(b.hash)+'</code></summary><div class="soft">'+(r?'<b>Майнер: '+esc(label(r.recipient))+' · +'+r.amount+' мон.</b><br>'+new Date(h.timestamp).toLocaleString('uk-UA')+' · ':'')+'Складність '+h.difficulty+' · nonce '+h.nonce+'<br>Хеш <code>'+b.hash+'</code><br>Попередній <code>'+h.previous+'</code><br>Корінь Меркла <code>'+h.root+'</code></div>'+b.transactions.slice(1).map(t=>payment(t,badge('Підтверджено','ok'))).join('')+details('b'+b.hash,b)+'</details>'
+ }).join(''))
+ put('peers',ports.filter(p=>p!==port).map(p=>{
+  const on=s.peers.includes(p)
+  return '<div class="line between"><div>Вузол '+port+' → '+p+' '+badge(on?'У списку сусідів':'Від’єднано',on?'ok':'wait')+'</div><button data-action="'+(on?'drop':'peer')+'" data-port="'+p+'">'+(on?'Від’єднати':'Додати сусіда')+'</button></div>'
+ }).join(''))
+}
+async function read(){
+ const snap=await Promise.all(ports.map(p=>request('state',null,p).catch(()=>null)))
+ states=snap
+ let s=snap[ports.indexOf(port)]
+ if(!s){online=false;drawNetwork();controls();$('clock').textContent='Немає зв’язку · останні відомі дані';return}
+ let nextBlocks=blocks
+ if(!state||state.tip!==s.tip)nextBlocks=await request('chain')
+ if(nextBlocks[nextBlocks.length-1].hash!==s.tip)return
+ blocks=nextBlocks
+ const old=state
+ state=s;online=true
+ const known=new Map()
+ states.forEach((x,i)=>{
+  if(x)x.wallets.forEach((a,j)=>known.set(a,'Вузол '+x.port+' · Г'+(j+1)))
+ })
+ names=known
+ drawNetwork();compare(old,s);render()
+ $('clock').textContent='Оновлено о '+time()+' · кожні 2 с'
+}
+function refresh(){
+ if(reading)return reading
+ reading=read().catch(e=>{online=false;controls();$('clock').textContent='Оновлення не вдалося · показано попередні дані';console.error(e)}).finally(()=>{reading=null})
+ return reading
+}
+async function act(route,data={}){
+ if(busy||!online)return
+ busy=true;controls();notice(route==='mine'?'Пошук блоку…':'Виконання запиту…','wait')
+ try{
+  if(reading)await reading
+  const x=await request(route,data)
+  if(route==='wallet')chosen=x
+  await refresh()
+  let text={wallet:'Гаманець створено. Він уже вибраний для операцій.',validate:'Ланцюг пройшов перевірку. Блоки, платежі та винагороди коректні.',sync:'Синхронізацію завершено. Порівняйте хеші вузлів.',peer:'Сусіда додано.',drop:'Сусіда від’єднано в одному напрямку.'}[route]
+  if(route==='send')text='Платіж на '+data.amount+' мон. надіслано в чергу. Зарезервовано '+(data.amount+data.fee)+' мон. з комісією.'
+  if(route==='mine')text='Блок №'+x.header.index+' видобуто. Підтверджено платежів: '+(x.transactions.length-1)+'. Винагорода: '+x.transactions[0].amount+' мон.'
+  notice(text);log('Дія виконана',text)
+ }catch(e){
+  const msg=e.name==='AbortError'||e instanceof TypeError?'Немає відповіді. Перевірте чергу та блоки перед повтором.':e.message
+  notice(msg,'bad');log('Помилка',msg,'negative');await refresh()
+ }finally{busy=false;controls()}
+}
+async function copy(a){
+ try{await navigator.clipboard.writeText(a);notice('Повну адресу скопійовано.')}
+ catch(e){prompt('Скопіюйте адресу за допомогою Ctrl+C',a)}
+}
+$('tabs').onclick=e=>{
+ const id=e.target.dataset.tab;if(!id)return
+ $('tabs').querySelectorAll('button').forEach(el=>{const active=el.dataset.tab===id;el.classList.toggle('active',active);$(el.dataset.tab).hidden=!active})
+ $('status').hidden=true
+}
+$('create').onclick=()=>act('wallet')
+$('mine').onclick=()=>act('mine',{address:$('own').value})
+$('copy').onclick=()=>copy($('own').value)
+$('reload').onclick=()=>refresh()
+$('clear').onclick=()=>{events=[];put('log','<p class="empty">Журнал очищено. Блоки та платежі збережені.</p>')}
+$('own').onchange=controls
+$('form').oninput=estimate
+$('recipient').onchange=estimate
+$('form').onsubmit=e=>{
+ e.preventDefault()
+ const v=estimate()
+ if($('send').disabled)return
+ if((v.repeat||state.pool.some(t=>t.sender===$('own').value&&t.recipient===v.dest&&t.amount===v.n&&t.fee===v.fee))&&!confirm('Такий платіж уже в черзі. Створити ще один і зарезервувати додатково '+(v.n+v.fee)+' монет?'))return
+ act('send',{sender:$('own').value,recipient:v.dest,amount:v.n,fee:v.fee})
+}
+document.addEventListener('click',e=>{
+ const a=e.target.dataset
+ if(a.action)act(a.action,a.port?{port:Number(a.port)}:{})
+ if(a.copy)copy(a.copy)
+})
+controls();refresh();setInterval(()=>{if(!busy)refresh()},2000)
+</script>
+</html>

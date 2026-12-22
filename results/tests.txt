@@ -1,0 +1,25 @@
+test_adjustment_and_work (test_core.Tests.test_adjustment_and_work) ... ok
+test_double_spend (test_core.Tests.test_double_spend) ... ok
+test_duplicate (test_core.Tests.test_duplicate) ... ok
+test_encoding (test_core.Tests.test_encoding) ... ok
+test_even (test_core.Tests.test_even) ... ok
+test_excess_reward (test_core.Tests.test_excess_reward) ... ok
+test_fee_limit (test_core.Tests.test_fee_limit) ... ok
+test_genesis (test_core.Tests.test_genesis) ... ok
+test_link (test_core.Tests.test_link) ... ok
+test_nonce_gap (test_core.Tests.test_nonce_gap) ... ok
+test_odd (test_core.Tests.test_odd) ... ok
+test_pow (test_core.Tests.test_pow) ... ok
+test_reorg (test_core.Tests.test_reorg) ... ok
+test_replay (test_core.Tests.test_replay) ... ok
+test_reward (test_core.Tests.test_reward) ... ok
+test_roundtrip (test_core.Tests.test_roundtrip) ... ok
+test_sender (test_core.Tests.test_sender) ... ok
+test_signature (test_core.Tests.test_signature) ... ok
+test_tamper (test_core.Tests.test_tamper) ... ok
+test_zero (test_core.Tests.test_zero) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.057s
+
+OK
